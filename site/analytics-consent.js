@@ -7,6 +7,33 @@
   try { choice = localStorage.getItem(key); } catch (_) {}
   const disabled = "ga-disable-" + id;
   window[disabled] = true;
+  const tools = new Set("addition-worksheet-generator subtraction-worksheet-generator multiplication-worksheet-generator division-worksheet-generator spelling-worksheet-generator handwriting-worksheet-generator reading-comprehension-generator word-search-generator vocabulary-worksheet-generator fill-in-the-blanks-generator name-tracing-generator counting-worksheets maze-generator connect-the-dots-worksheets color-by-number-worksheets telling-time-worksheet-generator fraction-worksheet-generator flashcard-generator reward-chart-printable chore-chart-printable daily-routine-chart-generator certificate-generator learning-pack-generator".split(" "));
+  const grades = new Set("preschool pre-k kindergarten 1st-grade 2nd-grade 3rd-grade 4th-grade 5th-grade 6th-grade".split(" "));
+  const categories = {"math-worksheet-generator":"math","reading-worksheet-generator":"reading","handwriting-worksheet-generator":"handwriting","spelling-worksheet-generator":"spelling","word-search-generator":"word_search","ai-worksheet-generator":"ai_preview","reading-comprehension-generator":"reading"};
+  const route = path => path.replace(/index\.html$/, "").split("/").filter(Boolean)[0] || "";
+  const tool = route(location.pathname);
+  let used = false;
+  function event(name, params) {
+    if (!started || choice !== "adult-opt-in" || typeof window.gtag !== "function") return false;
+    try { window.gtag("event",name,params); return true; } catch (_) { return false; }
+  }
+  window.msbTrack = function(action) {
+    if (!tools.has(tool) || !["worksheet_generated","print_clicked","pdf_download"].includes(action)) return;
+    if (event(action,{tool_type:tool,...(action==="pdf_download"?{download_type:"generated_pdf"}:{})}) && !used) {
+      used = event("generator_used",{tool_type:tool});
+    }
+  };
+  document.addEventListener("click", e => {
+    const a = e.target instanceof Element && e.target.closest("a[href]");
+    if (!a) return;
+    const url = new URL(a.href,location.href);
+    if (url.origin !== location.origin) return;
+    const target = route(url.pathname);
+    const grade = target.replace(/-worksheets$/, "");
+    if (grades.has(grade)) event("grade_selected",{grade_level:grade});
+    if (a.closest("#categories,.popular-grid") && Object.hasOwn(categories,target)) event("category_selected",{category_type:categories[target]});
+    if (/\/sample-pack\.pdf$/.test(url.pathname) && grades.has(grade)) event("pdf_download",{grade_level:grade,download_type:"sample_pdf"});
+  },true);
   function save(value) {
     choice = value;
     try { localStorage.setItem(key, value); } catch (_) {}
