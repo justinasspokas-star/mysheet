@@ -27,6 +27,8 @@ jobs:
         uses: actions/configure-pages@v5
       - name: Verify static site
         run: test -f dist/index.html
+      - name: Install consent-based analytics on all pages
+        run: python3 install_analytics.py
       - name: Upload static site
         uses: actions/upload-pages-artifact@v3
         with:
