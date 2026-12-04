@@ -24,7 +24,7 @@
     gtag("config", id, {
       allow_google_signals:false, allow_ad_personalization_signals:false,
       page_location:location.origin + location.pathname,
-      page_referrer:"", send_page_view:true
+      page_referrer:document.referrer ? new URL(document.referrer).origin + "/" : "", send_page_view:true
     });
     const script = document.createElement("script");
     script.async = true;
